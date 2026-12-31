@@ -140,13 +140,15 @@ const toggle=(id,l)=>{const b=$(id),set=v=>{b.setAttribute('aria-pressed',v);v?l
 const side={방이:'r',건대:'r',서현:'r',광교:'l',기흥:'r',동탄:'b',미사:'r',별내:'r',대전:'r'};
 const cside={1:'l',2:'t',3:'b',4:'l',5:'b',6:'t',7:'t',8:'r',9:'b',10:'t',11:'r',12:'r',13:'r'};
 const items=[];
+// 지도가 움직이는 중에 설명 창을 열면 위쪽 버튼에 가리므로, 애니메이션 없이 옮긴 뒤 연다
+const goTo=(m,z)=>{map.closePopup();map.setView(m.getLatLng(),z,{animate:false});m.openPopup()};
 const add=(p,cls,mark,label,dir,pop,ul,html,badge)=>{
   const m=L.marker(p,{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin ${cls}"><i>${mark}</i><u class="${dir}">${esc(label)}</u></div>`}),title:label,alt:label,zIndexOffset:cls.startsWith('ca')?500:0}).addTo(map).bindPopup(pop,{maxWidth:290,autoPanPaddingTopLeft:[10,120]});
   const li=document.createElement('li');li.innerHTML=`<button class="it"><span class="m ${badge}">${mark}</span><span>${html}</span></button>`;ul.append(li);
   const b=li.firstChild;items.push(b);
   const mark1=()=>{items.forEach(x=>x.classList.toggle('on',x===b))};
   m.on('popupopen',mark1);
-  b.onclick=()=>{mark1();if(innerWidth<=820)$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});map.setView(p,15,{animate:!still});m.openPopup()};
+  b.onclick=()=>{mark1();if(innerWidth<=820)$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});goTo(m,15)};
 };
 for(const c of CANDS){
   const one=c.no<8,near=`${c.near==='안산'?'안산(예정)':c.near}에서 ${c.dist}km`,num=`새로 닿는 인구 <em>${c.pop}만</em> · 3km 안 펍 <em>${c.pubs}곳</em> · ${near}`,warn=c.free<40?'학교 구역이 많아 고를 수 있는 건물이 적습니다.':'';
@@ -161,7 +163,7 @@ add(ANSAN,'an','','안산 예정','l','<b>안산 (예정)</b><p>주소 미정. �
 const won=v=>{const e=Math.floor(v/1e4),m=v%1e4;return (e?e+'억':'')+(e&&m?' ':'')+(m||!e?m.toLocaleString()+(m?'만':''):'')};
 const prem=v=>v>0?`권리금 ${won(v)}`:v===0?'무권리':v===-1?'권리금 협의':v===-2?'권리금 표기 없음':'권리금 미확인';
 const deals=L.layerGroup(),pins={},nemo=x=>`https://www.nemoapp.kr/share/store/${x.id}`;
-const show=k=>{if(!map.hasLayer(deals))$('t-list').click();$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});map.setView(pins[k].getLatLng(),16,{animate:!still});pins[k].openPopup()};
+const show=k=>{if(!map.hasLayer(deals))$('t-list').click();$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});goTo(pins[k],16)};
 const dpin=(k,x,sub,body)=>{pins[k]=L.marker(x,{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin de${sub?' sub':''}"><i></i></div>`}),title:x.addr||x.t,alt:'매물 '+(x.addr||x.t),keyboard:!sub,zIndexOffset:sub?100:300}).bindPopup(body,{maxWidth:290,autoPanPaddingTopLeft:[10,120]}).addTo(deals)};
 const ha=c=>`https://new.land.naver.com/offices?ms=${c.lat},${c.lng},17&a=SG&b=B2&e=RETAIL`;
 $('groups').innerHTML=CANDS.map(c=>{
